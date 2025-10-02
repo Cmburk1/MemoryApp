@@ -1,0 +1,18 @@
+@model MemoryApp.Web.Models.Subject.InviteConfirmationViewModel
+
+@{
+    ViewData["Title"] = "Invite Created";
+}
+
+<h2>Invite Created</h2>
+
+<p>Copy this token:</p>
+<input type="text" value="@Model.Token" readonly style="width:100%; font-family:monospace;" />
+
+<p>Or use this link directly:</p>
+<a href="@Model.InviteUrl">@Model.InviteUrl</a>
+
+<p class="mt-3">
+    <a asp-action="Details" asp-controller="Subject" asp-route-id="@Model.SubjectId">Back to Subject</a>
+</p>
+

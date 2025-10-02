@@ -1,0 +1,104 @@
+<!-- replace navbar-dark bg-dark with navbar-light bg-white to change to light navbar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-lg rounded mb-3">
+  <div class="container-fluid">
+
+    <!-- Project title -->
+    <a class="navbar-brand" href="#">MemoryApp</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" 
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      
+      <!-- LEFT SIDE NAVBAR ITEMS -->
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>   
+        </li>
+
+        @* Admin-only links *@
+        @if (User.IsInRole("admin"))
+        {
+            <li class="nav-item">
+                <a class="nav-link" asp-controller="Admin" asp-action="Index">Admin Dashboard</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-controller="User" asp-action="Index">Users</a>
+            </li>
+        }
+        else if (User.Identity.IsAuthenticated) // Non-admin authenticated users
+        {
+            <li class="nav-item">
+                <a class="nav-link" asp-controller="Story" asp-action="Index">Stories</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-controller="Subject" asp-action="Index">My Subjects</a>
+            </li>
+        }
+
+        <!-- Example dropdown -->
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Company
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                <li><a class="dropdown-item" asp-controller="Home" asp-action="About">About</a></li>
+                <li><a class="dropdown-item" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+            </ul>
+        </li>
+
+      </ul>      
+
+      <!-- RIGHT SIDE AUTHENTICATION ITEMS -->
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+
+        @* Unauthenticated *@
+        @if (!User.Identity.IsAuthenticated)
+        {
+            <li class="nav-item">
+                <a class="nav-link" asp-controller="User" asp-action="Login">Login</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-controller="User" asp-action="Register">Register</a>
+            </li>
+        }
+
+        @* Authenticated dropdown *@
+        @if (User.Identity.IsAuthenticated)
+        {
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    @User.Identity.Name
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                    <li>
+                        <a class="dropdown-item" asp-controller="User" asp-action="UpdateProfile">
+                            <i class="bi bi-gear"></i> Update Profile
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="User" asp-action="UpdatePassword">
+                            <i class="bi bi-lock-fill"></i> Update Password
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form asp-controller="User" asp-action="Logout">
+                            <button type="submit" class="dropdown-item btn btn-link">
+                                <i class="bi bi-person-dash-fill"></i> Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </li>
+        }
+
+      </ul>
+
+    </div>
+  </div>
+</nav>
+

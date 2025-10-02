@@ -1,0 +1,93 @@
+﻿
+@model MemoryApp.Web.Models.Home.HomeViewModel
+
+<div class="home-page">
+   <div class="container mt-5">
+
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold text-primary">Welcome to the Memory App</h1>
+        <p class="lead text-muted">Manage subjects, collaborate with others, and stay connected.</p>
+    </div>
+
+    <!-- Normal User Landing -->
+    @if (!User.HasOneOfRoles("admin"))
+    {
+        <div class="text-center mb-5">
+            <a asp-controller="Subject" asp-action="Create" class="btn btn-primary btn-lg me-3 shadow">
+                <i class="bi bi-plus-circle"></i> Create Subject
+            </a>
+            <a asp-controller="Subject" asp-action="Join" class="btn btn-outline-primary btn-lg shadow">
+                <i class="bi bi-people"></i> Join Existing Subject
+            </a>
+        </div>
+    }
+    else
+    {
+        <!-- Admin Dashboard -->
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="card shadow-lg border-0 h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title text-muted">Users</h5>
+                        <p class="display-5 fw-bold text-primary">@Model.UserCount</p>
+                        <a asp-controller="Admin" asp-action="ManageUsers" class="btn btn-outline-primary btn-sm">
+                            Manage Users
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-lg border-0 h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title text-muted">Subjects</h5>
+                        <p class="display-5 fw-bold text-primary">@Model.SubjectCount</p>
+                        <a asp-controller="Admin" asp-action="ViewSubjects" class="btn btn-outline-primary btn-sm">
+                            Manage Subjects
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Pending Invites Section -->
+    @if (Model.PendingInvites != null && Model.PendingInvites.Any())
+    {
+        <div class="mt-5">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4 class="mb-0">Pending Invites</h4>
+                </div>
+                <div class="card-body">
+                    @foreach (var invite in Model.PendingInvites)
+                    {
+                        <div class="alert alert-light border d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <p class="mb-1">
+                                    <strong>You have been invited!</strong><br />
+                                    Would you like to join <span class="fw-bold text-primary">@invite.Subject.Name</span>?
+                                </p>
+                                <small class="text-muted">Invited by @invite.InvitedByUser.Name</small>
+                            </div>
+                            <div>
+                                <form asp-controller="Subject" asp-action="AcceptInvite" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="token" value="@invite.Token" />
+                                    <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                                </form>
+                                <form asp-controller="Subject" asp-action="RejectInvite" method="post" class="d-inline ms-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="token" value="@invite.Token" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Decline</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
+</div>

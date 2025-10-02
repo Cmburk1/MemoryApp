@@ -1,0 +1,37 @@
+@model List<MemoryApp.Data.Entities.SubjectInvite>
+
+<div class="pending-invites-page">
+    <h1>Pending Invites</h1>
+
+    @if (!Model.Any())
+    {
+        <p>No pending invites.</p>
+    }
+    else
+    {
+        @foreach (var invite in Model)
+        {
+            <div class="invite-card">
+                <p class="invite-message">You have been invited!</p>
+                <p class="invite-text">
+                    Would you like to join <strong>@invite.Subject.Name</strong> group?
+                </p>
+                <p class="invite-text">
+                    Invited by: <strong>@invite.InvitedByUser.Name</strong>
+                </p>
+                <div class="invite-actions">
+                    <form asp-action="AcceptInviteConfirmed" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="token" value="@invite.Token" />
+                        <button type="submit" class="btn btn-success">ACCEPT</button>
+                    </form>
+                    <form asp-action="DeclineInviteConfirmed" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="token" value="@invite.Token" />
+                        <button type="submit" class="btn btn-danger">DECLINE</button>
+                    </form>
+                </div>
+            </div>
+        }
+    }
+</div>

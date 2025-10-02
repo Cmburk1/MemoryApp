@@ -1,0 +1,56 @@
+@model Paged<Story>
+@{
+    ViewData["Title"] = "Stories for Subject";
+}
+<h2>@ViewData["Title"]</h2>
+@if (!Model.Data.Any())
+{
+    <div class="alert alert-info">No stories found for this subject.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Creator</th>
+                <th>Created At</th>
+                <th>Tags</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var story in Model.Data)
+            {
+                <tr>
+                    <td>@story.Title</td>
+                    <td>@story.Creator?.Name</td>
+                    <td>@story.CreatedAt.ToShortDateString()</td>
+                    <td>
+                        @if (story.StoryTags != null && story.StoryTags.Any())
+                        {
+                            @foreach (var st in story.StoryTags)
+                            {
+                                <span class="badge bg-secondary">@st.Tag.Name</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="text-muted">No tags</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-controller="Story" asp-action="Details" asp-route-id="@story.Id"
+                            class="btn btn-sm btn-primary">Details</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <a asp-controller="Subject" asp-action="Details" asp-route-id="@ViewBag.SubjectId"
+        class="btn btn-outline-secondary mb-3">
+        Back to Subject
+    </a>
+
+}

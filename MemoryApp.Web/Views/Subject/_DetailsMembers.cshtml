@@ -1,0 +1,91 @@
+@{
+    int signedInUserId = User.GetSignedInUserId(); // already returns int
+}
+
+<!-- Members Section -->
+<h3>Members</h3>
+
+<ul class="list-group mb-3">
+    <li class="list-group-item">
+        @Model.SubjectProfile.User?.Name (Subject)
+    </li>
+
+    <!-- Other members except the subject -->
+@foreach (var sm in Model.SubjectProfile.Members)
+{
+    if (sm.MemberId == Model.SubjectProfile.UserId)
+    {
+        continue; // skip the subject
+    }
+
+        <li class="list-group-item">
+            @sm.Member?.Name (@sm.Role)
+        </li>
+}
+
+@if (Model.IsCreator)
+{
+        <h3>Invite a Member</h3>
+    @* <p><strong>Debug Subject Id:</strong> @Model.Id</p> *@
+        <form asp-action="Invite" asp-controller="Subject" method="post" class="mb-3">
+            <input type="hidden" name="subjectId" value="@Model.Id" />
+            <div class="input-group mb-2">
+                <input type="email" name="email" placeholder="Enter email" class="form-control" required />
+                <button type="submit" class="btn btn-success">Send Invite</button>
+            </div>
+        </form>
+
+        <h4>Group Management</h4>
+<ul class="list-group mb-3">
+    @foreach (var sm in Model.SubjectProfile.Members)
+    {
+        // Skip subject and creator so they can't be changed/removed
+        if (sm.Role == SubjectRole.subject || sm.Role == SubjectRole.creator)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                @sm.Member.Name (@sm.Role)
+            </li>
+            continue;
+        }
+
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>@sm.Member.Name (@sm.Role)</span>
+
+            <div class="d-flex">
+                <!-- Remove button -->
+                <form asp-action="RemoveMember" method="post" class="mb-0 me-2">
+                    <input type="hidden" name="subjectId" value="@Model.Id" />
+                    <input type="hidden" name="memberId" value="@sm.MemberId" />
+                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                </form>
+
+                <!-- Change role -->
+                <form asp-action="ChangeMemberRole" method="post" class="mb-0 d-flex">
+                    <input type="hidden" name="subjectId" value="@Model.Id" />
+                    <input type="hidden" name="memberId" value="@sm.MemberId" />
+
+                    <select name="newRole" asp-items="Html.GetEnumSelectList<SubjectRole>()" class="form-select form-select-sm me-2 w-auto">
+                        <option value="">-- Role --</option>
+                    </select>
+
+                    <button type="submit" class="btn btn-warning btn-sm">Change</button>
+                </form>
+            </div>
+        </li>
+    }
+</ul>
+
+        <h4>Pending Invites</h4>
+        <ul class="list-group mb-3">
+            @foreach (var invite in Model.SubjectProfile.Invites)
+            {
+                <li class="list-group-item">
+                    @invite.Email (sent @invite.CreatedAt.ToShortDateString())
+                    @if (signedInUserId == invite.InvitedByUserId)
+                    {
+                        <span class="text-success">- You sent this invite</span>
+                    }
+                </li>
+            }
+        </ul>
+}

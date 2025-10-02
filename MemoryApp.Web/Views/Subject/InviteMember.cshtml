@@ -1,0 +1,20 @@
+
+@{
+    ViewData["Title"] = "Invite Member";
+}
+
+<h2>Invite Member to Subject</h2>
+
+<form asp-action="Invite" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" name="subjectId" value="@Model.SubjectId" />
+
+    <div class="form-group">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-2">Send Invite</button>
+</form>
+

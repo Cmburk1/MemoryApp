@@ -1,0 +1,26 @@
+@using MemoryApp.Data.Entities
+@model Paged<SubjectProfile>
+
+
+<h2>Subjects</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var subject in Model.Data)
+    {
+        <tr>
+            <td>@subject.Name</td>
+            <td>@subject.User?.Email</td>
+            <td>
+                <a href="@Url.Action("Details", "Subject", new { id = subject.Id })" class="btn btn-primary">View</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

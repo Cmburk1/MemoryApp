@@ -1,0 +1,122 @@
+@model Story
+@using System.IO
+@using MemoryApp.Data.Entities
+
+
+<h2>@Model.Title</h2>
+
+<div class="mb-3">
+    <strong>Creator:</strong> @(Model.Creator != null ? Model.Creator.Name : "Unknown") <br />
+    <strong>Subject:</strong> @(Model.Subject != null ? Model.Subject.Name : "Unknown") <br />
+    <strong>Created At:</strong> @Model.CreatedAt.ToString("yyyy-MM-dd") <br />
+    <strong>Event Date:</strong> @Model.EventDate?.ToString("yyyy-MM-dd") <br />
+</div>
+<div class="mb-3">
+    <strong>Body:</strong>
+    <p>@Model.Body</p>
+</div>
+
+@if (Model.StoryTags != null && Model.StoryTags.Any())
+{
+    <div class="mb-3">
+        <strong>Tags:</strong>
+        @foreach (var storyTag in Model.StoryTags)
+        {
+            if (storyTag.Tag != null)
+            {
+                <span class="badge bg-secondary">@storyTag.Tag.Name</span>
+            }
+        }
+    </div>
+}
+
+<hr />
+
+<!-- Media Section -->
+@if (Model.MediaFiles != null && Model.MediaFiles.Any())
+{
+    <div class="mb-3">
+        <strong>Media:</strong>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            @foreach (var media in Model.MediaFiles)
+            {
+                if (media.MediaType.StartsWith("image"))
+                {
+                    <img src="@media.FilePath" class="img-fluid media-item" />
+                }
+                else if (media.MediaType.StartsWith("video"))
+                {
+                    <video class="media-item" controls>
+                        <source src="@media.FilePath" type="@media.MediaType" />
+                        Your browser does not support the video tag.
+                    </video>
+                }
+            }
+        </div>
+    </div>
+
+}
+@if (User.Identity.IsAuthenticated)
+{
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-secondary mb-3">Edit / Upload Media</a>
+}
+
+<!-- Comments Section -->
+<h3>Comments</h3>
+
+@if (User.Identity.IsAuthenticated)
+{
+    <form asp-action="AddComment" method="post" class="mb-3">
+        <input type="hidden" name="storyId" value="@Model.Id" />
+        <div class="mb-2">
+            <textarea name="body" class="form-control" placeholder="Write your comment..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Post Comment</button>
+    </form>
+}
+else
+{
+    <p>You must <a asp-controller="Account" asp-action="Login">log in</a> to comment.</p>
+}
+
+@if (Model.Comments != null && Model.Comments.Any())
+{
+    <ul class="list-unstyled">
+        @foreach (var comment in Model.Comments)
+        {
+            <li class="mb-2 border p-2 rounded">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <strong>@comment.User?.Name</strong>
+                        <small class="text-muted">
+                            @comment.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                        </small>
+                        <div>@comment.Body</div>
+                    </div>
+
+                    @* Only show actions if this user is the comment owner *@
+                    @if (User.Identity.IsAuthenticated &&
+                                int.Parse(User.GetUserId()) == comment.UserId)
+                    {
+                        <!-- Delete button -->
+                        <form asp-action="DeleteComment" method="post" class="d-inline">
+                            <input type="hidden" name="commentId" value="@comment.Id" />
+                            <input type="hidden" name="storyId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+                        </form>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>No comments yet.</p>
+}
+
+<a asp-controller="Subject" asp-action="Details" asp-route-id="@Model.SubjectId" class="btn btn-outline-primary mt-3">
+    Back to Subject
+</a>

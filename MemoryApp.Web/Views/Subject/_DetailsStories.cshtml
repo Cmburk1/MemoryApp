@@ -1,0 +1,26 @@
+<!-- Stories Section -->
+<h3>Stories About @Model.SubjectProfile.Name</h3>
+
+
+@* <div asp-condition="@Model.SubjectProfile.StoriesWhereSubject.Any()">dfdgdgdfgd</div> *@
+<ul class="list-group mb-3">
+    @foreach (var story in Model.SubjectProfile.StoriesWhereSubject)
+    {
+        <li class="list-group-item">
+            <strong>@story.Title</strong> by @story.Creator?.Name<br />
+            <small class="text-muted">Event Date: @story.EventDate?.ToString("d")</small>
+
+            <!-- Story Tags -->
+            
+                <div class="mb-2">
+                    @foreach (var st in story.StoryTags)
+                    {
+                        <span class="badge bg-secondary me-1">@st.Tag.Name</span>
+                    }
+                </div>
+
+            <div>@story.Body</div>
+            <a asp-controller="Story" asp-action="Details" asp-route-id="@story.Id" class="btn btn-link">View</a>
+        </li>
+    }
+</ul>

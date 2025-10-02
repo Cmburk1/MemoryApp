@@ -1,0 +1,14 @@
+
+@{
+    ViewData["Title"] = "Join Subject";
+}
+
+<h2>Join Existing Subject</h2>
+
+<form asp-action="Join" asp-controller="Subject" method="post">
+    <div class="mb-3">
+        <label for="token" class="form-label">Invite Token</label>
+        <input type="text" class="form-control" name="token" id="token" required />
+    </div>
+    <button type="submit" class="btn btn-primary">Join</button>
+</form>

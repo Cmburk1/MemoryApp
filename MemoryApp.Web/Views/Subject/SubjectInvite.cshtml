@@ -1,0 +1,12 @@
+
+@model MemoryApp.Data.Entities.SubjectInvite
+
+<h2>Join Subject: @Model.Subject.Name</h2>
+
+<p>Do you want to accept this invite?</p>
+
+<form asp-action="AcceptInviteConfirmed" method="post">
+    <input type="hidden" name="token" value="@Model.Token" />
+    <button type="submit" class="btn btn-success">Yes, Join</button>
+    <a asp-action="PendingInvites" class="btn btn-secondary">No, Later</a>
+</form>

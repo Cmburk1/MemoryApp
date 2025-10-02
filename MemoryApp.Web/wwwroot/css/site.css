@@ -1,0 +1,230 @@
+/* ==============================================
+   Base & Typography
+   ============================================== */
+
+/* Base font sizes for accessibility */
+html {
+  font-size: 14px;
+  position: relative;
+  min-height: 100%;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  margin: 0 0 60px 0;
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  background-color: #f5f7fa;
+  color: #333;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-weight: 600;
+  color: #222;
+}
+
+/* ==============================================
+   Buttons
+   ============================================== */
+.btn {
+  border-radius: 8px;
+  padding: 0.6rem 1.2rem;
+  font-size: 1rem;
+  font-weight: bold;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+/* Button variants */
+.btn-primary {
+  background-color: #258cfb;
+  color: #fff;
+  border: none;
+}
+
+.btn-primary:hover {
+  background-color: #1c6ed8;
+}
+
+.btn-secondary {
+  background-color: #6c757d;
+  color: #fff;
+  border: none;
+}
+
+.btn-secondary:hover {
+  background-color: #565e64;
+}
+
+/* Small buttons */
+.btn-sm {
+  padding: 0.25rem 0.4rem;
+  font-size: 0.85rem;
+  border-radius: 0.3rem;
+}
+
+/* ==============================================
+   Cards
+   ============================================== */
+.card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  background-color: #fff;
+  color: #333;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+}
+
+/* ==============================================
+   Navbar
+   ============================================== */
+.navbar {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 0.8rem 1rem;
+  background-color: #fff;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #258cfb;
+}
+
+/* ==============================================
+   Footer
+   ============================================== */
+footer {
+  background-color: #f8f9fa;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 1rem 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+/* ==============================================
+   Home Page
+   ============================================== */
+.home-page {
+  background: url('/images/family3-bg.jpg') no-repeat center center;
+  background-size: cover;
+  background-attachment: fixed;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2rem 0;
+  color: white;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.home-page .card,
+.home-page .alert {
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #000;
+}
+
+.home-page .btn-outline-primary {
+  color: #fff;
+  border-color: #fff;
+}
+
+.home-page .btn-outline-primary:hover {
+  background-color: #fff;
+  color: #258cfb;
+}
+
+/* ==============================================
+   Media Items (Images/Videos)
+   ============================================== */
+.media-item {
+  max-width: 400px;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* ==============================================
+   Pending Invites Page
+   ============================================== */
+.pending-invites-page {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background-color: #f8f9fa;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.pending-invites-page h1 {
+  text-align: center;
+  margin-bottom: 2rem;
+  font-size: 2rem;
+  color: #333;
+}
+
+.invite-card {
+  background-color: #fff;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.invite-message {
+  font-weight: bold;
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.invite-text {
+  margin-bottom: 1rem;
+  font-size: 1rem;
+}
+
+.invite-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.invite-actions .btn {
+  flex: 1;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+/* ==============================================
+   Calendar
+   ============================================== */
+#calendar {
+  width: 100%;
+  max-width: 100%;
+  min-height: 400px;
+}

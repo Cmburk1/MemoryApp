@@ -1,0 +1,39 @@
+@model Paged<Story>
+@{
+    ViewData["Title"] = "All Stories";
+}
+<h2>@ViewData["Title"]</h2>
+@if (!Model.Data.Any())
+{
+    <div class="alert alert-info">No stories found.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Creator</th>
+                <th>Subject</th>
+                <th>Created At</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var story in Model.Data)
+        {
+            <tr>
+                <td>@story.Title</td>
+                <td>@story.Creator?.Name</td>
+                <td>@story.Subject?.Name</td>
+                <td>@story.CreatedAt.ToShortDateString()</td>
+                <td>
+                    <a asp-controller="Story" asp-action="Details" asp-route-id="@story.Id" class="btn btn-sm btn-primary">Details</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<vc:paginator pages="Model.Pages" links="10"/>

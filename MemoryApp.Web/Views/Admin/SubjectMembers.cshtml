@@ -1,0 +1,42 @@
+@using MemoryApp.Web.Models.Admin
+@model List<SubjectMemberViewModel>
+
+<div class="admin-wrapper p-4" style="background-color: #f8f9fa; min-height: 100vh;">
+    <h3 class="mb-4">Members of @ViewBag.SubjectName</h3>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Date Enrolled</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var member in Model)
+                {
+                    <tr>
+                        <td>@member.UserName</td>
+                        <td>@member.Role</td>
+                        <td>@member.DateEnrolled.ToString("g")</td>
+                        <td>
+                            <form asp-action="RemoveUserFromSubject" method="post">
+                                <input type="hidden" name="userId" value="@member.UserId" />
+                                <input type="hidden" name="subjectId" value="@ViewBag.SubjectId" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-x-circle"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <a asp-controller="Admin" asp-action="ViewSubjects" class="btn btn-secondary btn-sm mt-3">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+</div>

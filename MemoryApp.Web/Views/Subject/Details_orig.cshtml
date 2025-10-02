@@ -1,0 +1,194 @@
+@using MemoryApp.Data.Entities
+@using MemoryApp.Data.Extensions
+@model SubjectProfile
+
+@{
+    ViewData["Title"] = "Subject Details";
+    var members = Model.Members?.ToList() ?? new List<SubjectMember>();
+    var currentUserId = int.Parse(User.GetUserId());
+
+    // Determine if current user is the subject owner or a creator
+    var isCreator = (Model.UserId == currentUserId) ||
+    members.Any(m => m.MemberId == currentUserId && m.Role == SubjectRole.creator);
+}
+
+<!-- Alert Section -->
+@{
+    var alertMessage = TempData["AlertMessage"] as string;
+    var alertType = TempData["AlertType"] as string ?? "info";
+}
+@if (!string.IsNullOrEmpty(alertMessage))
+{
+    <div class="alert alert-@alertType alert-dismissible fade show" role="alert">
+        @alertMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="container">
+    <!-- Subject Details -->
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex align-items-start mb-3">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" alt="@Model.Name's photo"
+                        style="width:150px; height:150px; object-fit:cover; border-radius:8px; margin-right:15px;" />
+                }
+                <div>
+                    <h2>@Model.Name</h2>
+                    <p><strong>Email:</strong> @Model.User?.Email</p>
+                    <p><strong>Date of Birth:</strong> @Model.DateOfBirth.ToShortDateString()</p>
+                    <p><strong>Marital Status:</strong> @Model.MaritalStatus</p>
+                    <p><strong>Diagnosis:</strong> @Model.Diagnosis</p>
+                    <p><strong>Description:</strong> @Model.Description</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar Row -->
+    <div class="row">
+        <div class="col-12">
+            <h4>@Model.Name's Calendar</h4>
+            <div id="calendar" style="width:100%; min-height:400px;"></div>
+        </div>
+    </div>
+</div>
+
+<hr />
+
+<!-- Members Section -->
+<h3>Members</h3>
+@if (members.Any())
+{
+    <ul class="list-group mb-3">
+        <!-- Show the subject themselves -->
+        <li class="list-group-item">
+            @Model.User?.Name (Subject)
+        </li>
+
+        <!-- Other members -->
+        @foreach (var sm in members
+            .Where(m => m.MemberId != Model.UserId)
+            .GroupBy(m => m.MemberId)
+            .Select(g => g.First()))
+        {
+            <li class="list-group-item">
+                @sm.Member?.Name (@sm.Role)
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>No members found.</p>
+}
+
+<hr />
+
+<!-- Stories Section -->
+<h3>Stories About @Model.Name</h3>
+<a asp-controller="Story" asp-action="Create" asp-route-subjectId="@Model.Id" class="btn btn-primary mb-3">
+    Create Story
+</a>
+
+@if (Model.StoriesWhereSubject != null && Model.StoriesWhereSubject.Any())
+{
+    <ul class="list-group mb-3">
+        @foreach (var story in Model.StoriesWhereSubject)
+        {
+            <li class="list-group-item">
+                <strong>@story.Title</strong> by @story.Creator?.Name<br />
+                <small class="text-muted">Event Date: @story.EventDate?.ToString("d")</small>
+
+                <!-- Story Tags -->
+                @if (story.StoryTags != null && story.StoryTags.Any())
+                {
+                    <div class="mb-2">
+                        @foreach (var st in story.StoryTags)
+                        {
+                            <span class="badge bg-secondary me-1">@st.Tag.Name</span>
+                        }
+                    </div>
+                }
+
+                <div>@story.Body</div>
+                <a asp-controller="Story" asp-action="Details" asp-route-id="@story.Id" class="btn btn-link">View</a>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>No stories yet about this subject.</p>
+}
+
+<hr />
+
+<!-- Invite Section (Creator Only) -->
+@if (isCreator)
+{
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning mb-3">Edit Subject</a>
+
+    <h3>Invite a Member</h3>
+    <form asp-action="Invite" asp-controller="Subject" method="post" class="mb-3">
+        <input type="hidden" name="subjectId" value="@Model.Id" />
+        <div class="input-group mb-2">
+            <input type="email" name="email" placeholder="Enter email" class="form-control" required />
+            <button type="submit" class="btn btn-success">Send Invite</button>
+        </div>
+    </form>
+
+    @if (members != null && members.Any())
+    {
+        <h4>Current Members</h4>
+        <ul class="list-group mb-3">
+            @foreach (var member in members
+                .Where(m => m.Role != SubjectRole.creator && m.Role != SubjectRole.subject))
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    @member.Member.Name
+                    <form asp-action="RemoveMember" method="post" class="mb-0">
+                        <input type="hidden" name="subjectId" value="@Model.Id" />
+                        <input type="hidden" name="memberId" value="@member.MemberId" />
+                        <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (Model.Invites != null && Model.Invites.Any(i => i.AcceptedAt == null))
+    {
+        <h4>Pending Invites</h4>
+        <ul class="list-group mb-3">
+            @foreach (var invite in Model.Invites.Where(i => i.AcceptedAt == null))
+            {
+                <li class="list-group-item">
+                    @invite.Email (sent @invite.CreatedAt.ToShortDateString())
+                    @if (User.GetAppUserId() == invite.InvitedByUserId.ToString())
+                    {
+                        <span class="text-success">- You sent this invite</span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+}
+
+@section Scripts {
+    <!-- FullCalendar JS (via CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var calendarEl = document.getElementById('calendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                events: '/Story/GetCalendarEvents?subjectId=@Model.Id',
+                height: 'auto',
+            });
+            calendar.render();
+        });
+    </script>
+}
